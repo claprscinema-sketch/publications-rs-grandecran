@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 07/12/2026 23h30</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 07/12/2026 23h45</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -3442,16 +3442,25 @@ async function histLoad(){
 }
 // Semaines des flyers écran : les 4 plus récentes de l'historique (Excel passés gardés en mémoire), triées par date réelle
 // (le passage de décembre à janvier se fait tout seul : les dates portent l'année). Cochées par défaut : les 3 plus récentes.
-const flyerRecent=()=>Object.keys(weekHist).sort().slice(-(progN()+2));
+// semaines de la programmation en cours (onglet Base de données)
+const flyerPeriod=()=>(typeof weekPair!=="undefined"&&weeks.length)?weekPair.map(i=>weeks[i]).filter(Boolean).map(w=>isoD(w.start)):[];
+// proposées : les 2 semaines qui précèdent la programmation + ses semaines (sinon les plus récentes de l'historique)
+function flyerRecent(){ const P=flyerPeriod(), N=progN(), all=Object.keys(weekHist).sort();
+  if(!P.length) return all.slice(-(N+2));
+  const end=P[P.length-1], before=all.filter(k=>k<P[0]).slice(-2);
+  return [...before, ...all.filter(k=>k>=P[0] && k<=end)]; }
+// cochées par défaut : la dernière semaine de la séquence précédente + toutes les semaines de la programmation
+// (3 semaines : flyer 1 = 4 séquences, flyer 2 = 3, flyer 3 = 2)
 function flyerSel(){ const rec=flyerRecent(); let o=null; try{ o=JSON.parse(localStorage.getItem("flyerSel")||"null"); }catch(e){}
-  if(!o || o.latest!==rec[rec.length-1] || o.n!==progN()) return rec.slice(-(progN()+1));     // nouvelle semaine ou autre durée : retour au choix par défaut
+  const P=flyerPeriod(), def=P.length?[...rec.filter(k=>k<P[0]).slice(-1), ...P.filter(k=>rec.includes(k))]:rec.slice(-(progN()+1));
+  if(!o || o.latest!==rec[rec.length-1] || o.n!==progN()) return def;     // nouvelle programmation ou autre durée : retour au choix par défaut
   return rec.filter(k=>o.keys.includes(k)); }
 function renderHistList(){
   const el=$("#pbHist"); if(!el) return;
   const rec=flyerRecent(); if(!rec.length){ el.innerHTML="Aucune semaine connue : dépose l'Excel dans l'onglet Base de données."; return; }
   const sel=flyerSel(), lbl=k=>{ const d=new Date(weekHist[k].start), e=addDays(d,6); return `semaine du ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)} au ${pad(e.getDate())}/${pad(e.getMonth()+1)}`; };
   const N=progN();
-  el.innerHTML=`<b>Semaines des flyers</b> (les ${N+2} plus récentes gardées en mémoire) : ${rec.map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-hw="${k}" ${sel.includes(k)?"checked":""}> ${lbl(k)}</label>`).join("")}
+  el.innerHTML=`<b>Semaines des flyers</b> (cochées par défaut : la dernière semaine de la programmation précédente + les ${N} semaines de la programmation) : ${rec.map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-hw="${k}" ${sel.includes(k)?"checked":""}> ${lbl(k)}</label>`).join("")}
     <div style="margin-top:4px">${Array.from({length:N},(_,i)=>`Flyer ${i+1} : ${i===0?`les ${N+1} semaines cochées`:`les ${N+1-i} plus récentes`}`).join(" · ")}.</div>`;
   el.querySelectorAll("[data-hw]").forEach(cb=>cb.onchange=()=>{ const keys=[...el.querySelectorAll("[data-hw]:checked")].map(x=>x.dataset.hw);
     if(keys.length>N+1){ cb.checked=false; toast(`${N+1} semaines au maximum (Flyer 1).`); return; }
