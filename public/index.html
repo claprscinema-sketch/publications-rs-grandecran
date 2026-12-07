@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 07/12/2026 23h45</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 08/12/2026 00h35</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -312,7 +312,7 @@
   <div id="hallRoot"></div>
 </section>
 <section data-tab="flyerspb" hidden>
-  <h2>🎞️ Flyers écran — vidéos MP4 3996×2160</h2>
+  <h2>🎞️ Flyers écran — vidéos MP4 4K (taille réglée dans la base commune)</h2>
   <div class="quinzBar row" style="gap:10px;align-items:center;margin:4px 0 12px"></div>
   <p class="hint">Chaque flyer est une vidéo qui enchaîne en boucle les écrans des semaines choisies (un écran par semaine, 7 à 10 s, fondu entre deux écrans) jusqu'à la durée réglée. Flyer 1 : les 3 semaines cochées ; Flyer 2 : les 2 plus récentes. <b>PBA</b> : films adultes ; <b>PBE</b> : films enfants (même classement que PB Hall, bouton ⇄).</p>
   <div class="hint" id="pbHist" style="margin:0 0 8px"></div>
@@ -320,7 +320,7 @@
     <div class="drop" id="dropOldXlsx" style="min-height:0;padding:10px 14px;flex:0 0 auto">➕ Ajouter un ancien Excel (semaines passées)</div>
     <select id="pbDur" hidden><option value="10" selected>10 s</option></select>
     <label style="font-size:14px;font-weight:600">Images par seconde <select id="pbFps"><option value="30">30</option><option value="60">60</option></select></label>
-    <label style="font-size:14px;font-weight:600" title="Les vidéos MP4 restent en 3996×2160 ; ce choix règle seulement le DCP fabriqué par le Pack DCP">Format du DCP <select id="pbDcpRes"><option value="2K">2K</option><option value="4K">4K</option></select> <span class="hint" style="margin:0;font-weight:400">(MP4 toujours en 3996×2160)</span></label>
+    <label style="font-size:14px;font-weight:600" title="La taille des MP4 se règle dans la base commune ; ce choix règle seulement le DCP fabriqué par le Pack DCP">Format du DCP <select id="pbDcpRes"><option value="2K">2K</option><option value="4K">4K</option></select> <span class="hint" style="margin:0;font-weight:400">(MP4 toujours en 3996×2160)</span></label>
     <label style="font-size:14px;font-weight:600"><input type="checkbox" id="pbTrans" checked> Transition fondu 0,5 s</label>
     <label style="font-size:14px;font-weight:600">Vignettes <select id="pbMode"><option value="clignote">clignotement (lent)</option><option value="pulse">pulsation (zoom / dézoom)</option></select></label>
   </div>
@@ -346,7 +346,7 @@
   </div>
   <div id="pbProgress" class="hint" hidden></div><div id="pbOut" hidden></div>
 </section>
-<section data-tab="cartons" hidden><h2>Cartons écran — vidéos MP4 3996 × 2160 px</h2>
+<section data-tab="cartons" hidden><h2>Cartons écran — vidéos MP4 4K (taille réglée dans la base commune)</h2>
   <div class="quinzBar row" style="gap:10px;align-items:center;margin:4px 0 12px"></div>
   <p class="hint">Une vidéo par film de la semaine choisie (onglet Base de données) : affiche à gauche, titre, vignettes (Reprise, Sortie nationale, Avant-première et Entrée gratuite clignotent ; chacune fait 30 % de la largeur de l'affiche), puis les séances qui s'écrivent comme à la machine et sont complètes 3 secondes avant la fin. Durée : 7 s (1 ou 2 séances), 8 s (3 ou 4), 9 s (5 et plus). Vidéos muettes, H.264. <b>À faire avec Chrome ou Edge</b> ; compter de 20 s à 1 min par carton.</p>
   <div id="cartonFilms"></div>
@@ -389,7 +389,7 @@ const DEFAULTS = {
   hashtags:"#cinema #artetessai #lapommeraye #maugessurloire #anjou #cinemagrandecran",
   tCarousel:"09:30", tFilms:"10:00", synLen:"250",
   hallMusic:"1", hallIntroChoice:"auto", hallVol:"20", hallFadeIn:"1.0", hallFadeOut:"1.0", pbIntroChoice:"auto", pbVol:"20", pbFadeIn:"1.0", pbFadeOut:"1.0", pbRes:"4K", pbFps:"30", pbType:"TLR",
-  dcpRes:"4K", dcpFps:"30", dcpChannels:"6", dcpTypeCarton:"POL", dcpTypeFlyer:"ADV", dcpMode:"separes",
+  screenW:"3996", dcpRes:"4K", dcpFps:"30", dcpChannels:"6", dcpTypeCarton:"POL", dcpTypeFlyer:"ADV", dcpMode:"separes",
   progWeeks:"2",
   cAdult:"#80923E", cReduit:"#2D3B4D", cJeune:"#F6AE2D",
   p11A:"", p11E:"", p45A:"", p45E:"", pCezam:"", cCezam:"#1C64B4", c11A:"#C8553D", c11E:"#2A9D8F", c45A:"#7B4B94", c45E:"#E0628A"
@@ -1230,6 +1230,7 @@ function renderAssets(){ applyFonts();
     <span class="hint" style="margin:0">Glisse le curseur (de ${SYN_MIN_LEN} à ${SYN_MAX_LEN} caractères). Les synopsis plus longs sont résumés par l'IA en phrases complètes à cette longueur (sinon : phrases entières du synopsis d'origine). Plus c'est court, plus le texte des flyers et affiches peut être grand.</span>`;
     const rg=$("#flyerFields input[type=range]"); rg.oninput=()=>{ $("#synLenOut").textContent=rg.value+" caractères"; }; }
   const DCPF={
+    screenW:["Taille des vidéos et images écran (MP4, PNG)",[["3996","3996 × 2160 px (DCP Flat, réglage actuel)"],["3840","3840 × 2160 px (UHD)"]]],
     dcpRes:["Format de sortie",[["4K","4K Flat — 3996 × 2160"],["2K","2K Flat — 1998 × 1080"]]],
     dcpFps:["Images par seconde",[["30","30 i/s"],["60","60 i/s"],["25","25 i/s"],["24","24 i/s"]]],
     dcpChannels:["Son (pistes audio du DCP)",[["6","5.1 — 6 pistes (standard salle)"],["8","7.1 — 8 pistes"],["16","16 pistes"],["2","Stéréo — 2 pistes"]]],
@@ -1662,6 +1663,42 @@ async function askInfo(f, missing){
 }
 function allFilms(){ const seen=new Set(), out=[]; weeks.forEach(w=>w.films.forEach(f=>{ if(!seen.has(f.key)){ seen.add(f.key); out.push(f); } })); return out; }
 $("#btnInfos").onclick=()=>fillInfos(false);
+/* ---- Wikidata : base libre et gratuite (sans clé), interrogée directement par le navigateur.
+   Sert à remplir de façon fiable durée, réalisation, acteurs et genres, avant l'IA (qui ne fait plus que compléter). */
+const WD_API="https://www.wikidata.org/w/api.php", wdCache={};
+async function wdGet(params){ const r=await fetch(WD_API+"?"+new URLSearchParams({...params,format:"json",origin:"*"}),{cache:"no-store"}); if(!r.ok) throw new Error("Wikidata "+r.status); return r.json(); }
+const WD_FILM=new Set(["Q11424","Q24869","Q202866","Q93204","Q506240","Q29168811","Q17517379","Q24862","Q226730","Q1054574","Q18089587","Q20667187"]);
+const wdIds=(e,p)=>((e.claims||{})[p]||[]).filter(c=>c.mainsnak&&c.mainsnak.datavalue).map(c=>c.mainsnak.datavalue.value.id).filter(Boolean);
+function wdGenre(l){ const t=String(l||"").toLowerCase().trim(), M={"film dramatique":"Drame","drame":"Drame","film d'animation":"Animation","film documentaire":"Documentaire","documentaire":"Documentaire","film d'horreur":"Horreur",
+  "film de science-fiction":"Science-fiction","film policier":"Policier","film biographique":"Biopic","film historique":"Historique","film d'aventure":"Aventure","film d'aventures":"Aventure","film de guerre":"Guerre","film fantastique":"Fantastique",
+  "film romantique":"Romance","comédie romantique":"Comédie romantique","film musical":"Musical","film d'action":"Action","film de fantasy":"Fantasy","film familial":"Famille","film pour enfants":"Famille","film à suspense":"Thriller","thriller":"Thriller","comédie":"Comédie","comédie dramatique":"Comédie dramatique","western":"Western"};
+  if(M[t]) return M[t]; const x=t.replace(/^film (de |d'|d’)?/,""); return x?x.charAt(0).toUpperCase()+x.slice(1):""; }
+async function wikidataInfo(f){
+  if(f.key in wdCache) return wdCache[f.key];
+  let out=null;
+  try{
+    const title=titleOf(f), yr=(f.seances&&f.seances[0]&&f.seances[0].getFullYear)?f.seances[0].getFullYear():new Date().getFullYear();
+    const sr=await wdGet({action:"wbsearchentities",search:title,language:"fr",uselang:"fr",type:"item",limit:"12"});
+    const cands=(sr.search||[]).filter(x=>/film|documentaire|animation|métrage|metrage|movie/i.test(x.description||""));
+    if(cands.length){
+      const ents=(await wdGet({action:"wbgetentities",ids:cands.map(x=>x.id).join("|"),props:"claims|labels",languages:"fr|en"})).entities||{};
+      const nt=norm(title); let best=null;
+      for(const c of cands){ const e=ents[c.id]; if(!e) continue; const isFilm=wdIds(e,"P31").some(q=>WD_FILM.has(q))||/film/i.test(c.description||""); if(!isFilm) continue;
+        const years=((e.claims||{}).P577||[]).map(x=>{ const t=x.mainsnak&&x.mainsnak.datavalue&&x.mainsnak.datavalue.value.time; return t?Number(t.slice(1,5)):0; }).filter(Boolean), y=years.length?Math.min(...years):0;
+        const lab=norm(((e.labels||{}).fr||(e.labels||{}).en||{}).value||c.label||"");
+        const sc=(lab===nt?3:0)+(y?Math.max(0,3-Math.abs(yr-y)):0)+(wdIds(e,"P31").some(q=>WD_FILM.has(q))?1:0);
+        if(!best||sc>best.sc) best={sc,e}; }
+      if(best && best.sc>=3){ const e=best.e, o={};
+        const dc=((e.claims||{}).P2047||[]).map(x=>x.mainsnak&&x.mainsnak.datavalue&&x.mainsnak.datavalue.value).filter(Boolean)[0];
+        if(dc){ let m=Math.abs(parseFloat(dc.amount)); if(/Q11574$/.test(dc.unit)) m/=60; if(/Q25235$/.test(dc.unit)) m*=60; m=Math.round(m); if(m>5&&m<400) o.duree=Math.floor(m/60)+"h"+String(m%60).padStart(2,"0"); }
+        const dir=wdIds(e,"P57").slice(0,2), cast=wdIds(e,"P161").slice(0,3), gen=wdIds(e,"P136").slice(0,3), all=[...dir,...cast,...gen];
+        if(all.length){ const L=(await wdGet({action:"wbgetentities",ids:all.join("|"),props:"labels",languages:"fr|en"})).entities||{}, lb=id=>((L[id]&&(L[id].labels.fr||L[id].labels.en))||{}).value||"";
+          if(dir.length) o.real=dir.map(lb).filter(Boolean).join(", "); if(cast.length) o.avec=cast.map(lb).filter(Boolean).join(", ");
+          const g=[...new Set(gen.map(id=>wdGenre(lb(id))).filter(Boolean))]; if(g.length) o.genres=g.slice(0,3).join(" · "); }
+        out=Object.keys(o).length?o:null; } }
+  }catch(e){ console.warn("Wikidata",e); }
+  wdCache[f.key]=out; return out;
+}
 async function fillInfos(auto){
   const btn=$("#btnInfos"), p=$("#infoProgress"); btn.disabled=true;
   try{
@@ -1669,16 +1706,23 @@ async function fillInfos(auto){
     for(const f of films){ if(!details[f.key]) await loadInfo(f); if(!filmState[f.key]){ const s=(await Store.get("film:"+f.key))||{}; filmState[f.key]={...s,...charOf(f)}; } }
     // durée connue par l'Excel : reprise directement
     for(const f of films){ const d=details[f.key]; if(d && !String(d.duree||"").trim() && f.duree){ d.duree=f.duree; saveInfo(f.key); } }
+    // Wikidata (fiable, sans IA) pour durée, réalisation, acteurs et genres manquants ; on ne remplace rien de déjà saisi
+    { const need=films.filter(f=>{ const d=details[f.key]; return !d || ["duree","real","avec","genres"].some(k=>!String(d[k]||"").trim()); }); let n=0;
+      for(const f of need){ p.textContent=`Recherche dans Wikidata… ${++n}/${need.length} : ${titleOf(f)}`; const w=await wikidataInfo(f); if(!w) continue;
+        const d=details[f.key]||(details[f.key]={title:f.title}); let ch=false;
+        for(const k of ["duree","real","avec","genres"]) if(!String(d[k]||"").trim() && w[k]){ d[k]=w[k]; ch=true; }
+        if(ch){ if(d.check && /non trouvé/.test(d.check)){ const still=INFO_KEYS.filter(k=>!String(d[k]||"").trim()).map(k=>INFO_LBL[k]); if(still.length) d.check="non trouvé : "+still.join(", "); else delete d.check; } saveInfo(f.key); } } }
     // en automatique, un film déjà cherché sans succès n'est pas redemandé avant 7 jours (bouton : toujours)
     const todo=films.filter(f=>(!details[f.key] || details[f.key].check || infoMissing(f.key).length) && !(auto && details[f.key] && details[f.key].triedAt && Date.now()-details[f.key].triedAt<7*864e5));
     if(!todo.length){ p.textContent = auto ? `✓ Infos des ${films.length} films prêtes.` : "Tous les films ont toutes leurs infos (genres, durée, réalisation, acteurs, public, synopsis). Pour en refaire une, vide son synopsis puis relance."; btn.disabled=false; return; }
     let done=0, failed=[];
     const run=async f=>{
       try{
-        const had=details[f.key]&&details[f.key].synopsis?{...details[f.key]}:null, miss=had?infoMissing(f.key):null;
+        const pre={...(details[f.key]||{})}, had=pre.synopsis?pre:null, miss=had?infoMissing(f.key):null;
         const r=await askInfo(f, miss)||{};
         const cur={title:String(r.title||f.title).trim()};
         for(const k of ["genres","duree","real","avec","public","synopsis"]) cur[k]=String(r[k]||"").trim();
+        for(const k of ["duree","real","avec","genres"]) if(String(pre[k]||"").trim()) cur[k]=pre[k];   // données Wikidata / déjà saisies : prioritaires
         const LBL={title:"titre",genres:"genres",duree:"durée",real:"réalisation",avec:"acteurs",public:"public",synopsis:"synopsis"};
         const unsure=(Array.isArray(r.incertains)?r.incertains:[]).map(x=>LBL[String(x).trim()]).filter(Boolean);
         const empty=Object.keys(LBL).filter(k=>!cur[k]).map(k=>LBL[k]);
@@ -2884,7 +2928,14 @@ if($("#btnA3")) $("#btnA3Jpg").onclick=async()=>{ if(!lastA3) return; await save
 
 
 /* ========================== Cartons écran : vidéos MP4 3996 × 2160 ========================== */
-const CW_=3996, CH_=2160;
+let CW_=3996; const CH_=2160;
+// taille de sortie des vidéos et images écran : 3996 × 2160 (DCP Flat) ou 3840 × 2160 (UHD).
+// La mise en page est recalculée directement à la largeur choisie (marges et placements gardés, sans recadrage ni déformation).
+function syncScreenW(){ CW_=outW(); EW=outW(); }
+const outW=()=>String((typeof settings!=="undefined"&&settings.screenW)||"3996")==="3840"?3840:3996;
+function outFrame(c){ const W=outW(); if(c.width===W) return c;
+  let o=outFrame._c; if(!o||o.width!==W||o.height!==c.height){ o=outFrame._c=canvas(W,c.height); }
+  o.getContext("2d").drawImage(c,Math.round((c.width-W)/2),0,W,c.height,0,0,W,c.height); return o; }
 const BLINK_KEYS=["reprise","sn","avp","gratuit"];          // vignettes qui clignotent
 function cartonDuration(n){ return n<=2?7:n<=4?8:9; }
 let muxerPromise=null;
@@ -2942,7 +2993,7 @@ function cartonOpacity(){ const r=$("#cartonTransp"), v=r?Number(r.value):40; re
 setTimeout(()=>{ try{ const r=$("#cartonTransp"), v=$("#cartonTranspV"); if(!r) return;
   const b=localStorage.getItem("cartonTransp"); if(b!=null){ r.value=b; v.textContent=b; }
   r.oninput=()=>{ v.textContent=r.value; localStorage.setItem("cartonTransp",r.value); }; }catch(e){} },0);
-async function prepareCarton(f, seances, E0){
+async function prepareCarton(f, seances, E0){ syncScreenW();
   const E=E0||cartonEdits[editKey(f)]||{}, D=(o)=>o||{dx:0,dy:0};
   const cw=CARTON_WEEK||curWeek(), st={...(filmState[f.key]||{}), ...(cw?pbFlags(f,cw):flags(f))};
   if(!st.palette && st.poster) st.palette=await posterPalette(st.poster);
@@ -2959,7 +3010,7 @@ async function prepareCarton(f, seances, E0){
   rects.poster={x:px-BORD,y:py-BORD,w:PW+2*BORD,h:PH+2*BORD};
   // logo du cinéma en bas à droite
   const logo=assets.logo?await loadTrimmed(assets.logo):null; let LX=CW_-150;
-  if(logo){ const [lw,lh]=contain(logo,675,360), ld=D(E.logo); LX=3839-lw; rects.logo={x:LX+ld.dx,y:2125-lh+ld.dy,w:lw,h:lh}; }
+  if(logo){ const [lw,lh]=contain(logo,675,360), ld=D(E.logo); LX=CW_-157-lw; /* 157 px de marge à droite */ rects.logo={x:LX+ld.dx,y:2125-lh+ld.dy,w:lw,h:lh}; }
   // texte des séances (corrigeable dans l'éditeur)
   const lines=(E.lines&&E.lines.length)?E.lines:seances.map(d=>pbJour(d)+(d.showLang?` (${d.showLang})`:""));
   const BX0=151+PW+BORD+226, maxW=LX-80-BX0;
@@ -3064,13 +3115,13 @@ async function pickAudioCodec(){
     try{ if((await AudioEncoder.isConfigSupported({codec,sampleRate:TYPE_SR,numberOfChannels:2,bitrate:160000})).supported) return {codec,mux}; }catch(e){} }
   return null;
 }
-async function encodeCarton(f, seances, fps, mode, onProg){
+async function encodeCarton(f, seances, fps, mode, onProg){ syncScreenW();
   await loadMuxer();
   const P=await prepareCarton(f,seances), N=Math.round(P.T*fps);
   const c=canvas(CW_,CH_), ctx=c.getContext("2d");
   const sonOn=$("#cartonSon")?$("#cartonSon").value!=="off":true, gainDb=Number(($("#cartonSon")||{}).value)||-18;
   const ac=sonOn && typeof AudioEncoder==="function" ? await pickAudioCodec() : null;
-  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc",width:CW_,height:CH_,frameRate:fps},
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc",width:outW(),height:CH_,frameRate:fps},
     ...(ac?{audio:{codec:ac.mux, numberOfChannels:2, sampleRate:TYPE_SR}}:{}), fastStart:"in-memory"});
   if(ac){ // piste son encodée d'abord
     let aerr=null; const aenc=new AudioEncoder({output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta), error:e=>{ aerr=e; }});
@@ -3082,13 +3133,13 @@ async function encodeCarton(f, seances, fps, mode, onProg){
     await aenc.flush(); aenc.close(); if(aerr) throw aerr; }
   let err=null;
   const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta), error:e=>{ err=e; }});
-  const cfg={codec:fps===60?"avc1.640034":"avc1.640033", width:CW_, height:CH_, bitrate:fps===60?45e6:30e6, framerate:fps, avc:{format:"avc"}};
+  const cfg={codec:fps===60?"avc1.640034":"avc1.640033", width:outW(), height:CH_, bitrate:fps===60?45e6:30e6, framerate:fps, avc:{format:"avc"}};
   const sup=await VideoEncoder.isConfigSupported(cfg); if(!sup.supported) throw new Error("ce navigateur ne sait pas encoder en H.264 4K (utilise Chrome ou Edge)");
   enc.configure(cfg);
   for(let i=0;i<N;i++){
     if(err) throw err;
     drawCartonFrame(ctx,P,i/fps,mode);
-    const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps), duration:Math.round(1e6/fps)});
+    const vf=new VideoFrame(outFrame(c),{timestamp:Math.round(i*1e6/fps), duration:Math.round(1e6/fps)});
     enc.encode(vf,{keyFrame:i%(fps*2)===0}); vf.close();
     await encWait(enc);
     if(i%10===0) onProg&&onProg(i/N);
@@ -3472,7 +3523,7 @@ const addDays=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x; 
 const histWeek=d=>{ const o=weekHist[isoD(d)]; return o?deserWeek(o):null; };
 
 /* ========================== Fond écran « Semaine du … » (3996×2160) ========================== */
-const EW=3996, EH=2160;
+let EW=3996; const EH=2160;
 const dateFr=d=>`${d.getDate()===1?"1er":d.getDate()} ${MOIS[d.getMonth()]}`;
 // Repère sur l'image de fond les montants rouges portant une inscription blanche (« CINEMA ») : le texte ne doit jamais les chevaucher
 function redUprights(img){
@@ -3488,7 +3539,7 @@ function redUprights(img){
     cx=e; }
   return zones;
 }
-async function drawFondEcran(w, withLogo=true){
+async function drawFondEcran(w, withLogo=true){ syncScreenW();
   const c=canvas(EW,EH), ctx=c.getContext("2d");
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,EW,EH);
   const src=assets.fondEcran||assets.flyerBg, bg=src?await loadImg(src):null;
@@ -3518,7 +3569,7 @@ async function renderFondEcran(){
   if(!ws.length){ box.innerHTML='<p class="todo">Dépose d\'abord l\'Excel (onglet Base de données).</p>'; return; }
   box.innerHTML=""; $("#fondProgress").textContent="Composition…";
   for(const w of ws){
-    const c=await drawFondEcran(w), blob=await new Promise(r=>c.toBlob(r,"image/png")), url=URL.createObjectURL(blob);
+    const c0=await drawFondEcran(w), c=outW()===c0.width?c0:(()=>{ const o=canvas(outW(),c0.height); o.getContext("2d").drawImage(outFrame(c0),0,0); return o; })(), blob=await new Promise(r=>c.toBlob(r,"image/png")), url=URL.createObjectURL(blob);
     const name=`Fond_ecran_semaine_du_${isoD(w.start)}.png`;
     const fig=document.createElement("figure"); fig.innerHTML=`<img src="${url}" alt=""><figcaption>${esc(name)} <a class="small" href="${url}" download="${name}"><button class="small">⬇ Télécharger (PNG 3996×2160)</button></a></figcaption>`;
     fig.querySelector("img").onclick=()=>window.open(url); box.appendChild(fig);
@@ -3562,7 +3613,7 @@ function pbGrid(n, X0, Y0, AW, AH){
     const rowW=inRow*cellW+(inRow-1)*gx; cells.push({x:X0+(AW-rowW)/2+c*(cellW+gx), y:y0+r*(h+gy), pw, ph:h}); }
   return cells;
 }
-async function preparePB(w){
+async function preparePB(w){ syncScreenW();
   try{ await document.fonts.load('100px "Ecran"',"mercredi 4 - 20h30"); await document.fonts.load('800 100px "Ecran"',"TOUJOURS"); }catch(e){}
   const bg=await drawFondEcran(w,false), ctx=bg.getContext("2d");
   const films=[...w.films].sort((a,b)=>a.seances[0]-b.seances[0]);
@@ -3654,16 +3705,16 @@ function drawPBFrame(ctx,P,t,mode){
     ctx.save(); ctx.globalAlpha=a; ctx.translate(v.x+v.w/2,v.y+v.h/2); ctx.scale(s,s); pbDrawVignette(ctx,{...v,x:-v.w/2,y:-v.h/2}); ctx.restore();
   }
 }
-async function encodeFrames(draw, T, fps, onProg){
+async function encodeFrames(draw, T, fps, onProg){ syncScreenW();
   await loadMuxer();
   const N=Math.round(T*fps), c=canvas(EW,EH), ctx=c.getContext("2d");
-  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc",width:EW,height:EH,frameRate:fps}, fastStart:"in-memory"});
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), video:{codec:"avc",width:outW(),height:EH,frameRate:fps}, fastStart:"in-memory"});
   let err=null; const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta), error:e=>{ err=e; }});
-  const cfg={codec:fps===60?"avc1.640034":"avc1.640033", width:EW, height:EH, bitrate:fps===60?45e6:30e6, framerate:fps, avc:{format:"avc"}};
+  const cfg={codec:fps===60?"avc1.640034":"avc1.640033", width:outW(), height:EH, bitrate:fps===60?45e6:30e6, framerate:fps, avc:{format:"avc"}};
   const sup=await VideoEncoder.isConfigSupported(cfg); if(!sup.supported) throw new Error("ce navigateur ne sait pas encoder en H.264 4K (utilise Chrome ou Edge)");
   enc.configure(cfg);
   for(let i=0;i<N;i++){ if(err) throw err; await draw(ctx,i/fps);
-    const vf=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps), duration:Math.round(1e6/fps)}); enc.encode(vf,{keyFrame:i%(fps*2)===0}); vf.close();
+    const vf=new VideoFrame(outFrame(c),{timestamp:Math.round(i*1e6/fps), duration:Math.round(1e6/fps)}); enc.encode(vf,{keyFrame:i%(fps*2)===0}); vf.close();
     await encWait(enc);
     if(i%10===0) onProg&&onProg(i/N); }
   await enc.flush(); enc.close(); if(err) throw err; muxer.finalize();
@@ -3681,7 +3732,8 @@ async function stockDrawer(blob){
   const dur=v.duration||10;
   return async (ctx,t)=>{ const tt=Math.min(dur-0.04, Math.max(0,t)%dur);
     if(Math.abs(v.currentTime-tt)>0.001) await new Promise(r=>{ v.onseeked=r; v.currentTime=tt; });
-    ctx.drawImage(v,0,0,ctx.canvas.width,ctx.canvas.height); };
+    const W=ctx.canvas.width, H=ctx.canvas.height, dw=H*(v.videoWidth||W)/(v.videoHeight||H);
+    if(Math.abs(dw-W)>2){ ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H); ctx.drawImage(v,(W-dw)/2,0,dw,H); } else ctx.drawImage(v,0,0,W,H); };
 }
 async function encodeLoop(screens, T, fps, trans, onProg){
   const N=screens.length, pl=loopPlan(T,N), d=pl.d, last=pl.n-1, H=trans?0.25:0, oc=canvas(EW,EH), ox=oc.getContext("2d");
