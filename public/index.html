@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/11/2026 22h05</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 07/12/2026 23h30</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -145,9 +145,12 @@
 <section data-tab="base">
   <div id="sharedStatus" class="shared" hidden></div>
   <h2><span class="n">1</span> Fichier Excel de programmation</h2>
+  <div class="row" style="gap:10px;align-items:center;margin:0 0 8px"><label style="font-weight:700">Durée de la programmation :
+    <select id="progWeeks"><option value="2">2 semaines</option><option value="3">3 semaines</option><option value="4">4 semaines</option></select></label>
+    <span class="hint" style="margin:0">réglage partagé ; vaut pour Réseaux sociaux, Écrans dynamiques, Flyers, Cartons écran et Flyers écran</span></div>
   <div id="quinzBar" class="row" style="gap:10px;align-items:center;margin:0 0 10px"></div>
   <div class="row">
-    <div class="drop" id="dropXlsx"><b>📊 Excel de programmation (2 semaines)</b><br>.xlsx — glisser ici ou cliquer<div id="xlsxName"></div></div>
+    <div class="drop" id="dropXlsx"><b>📊 Excel de programmation</b><br>.xlsx — glisser ici ou cliquer<div id="xlsxName"></div></div>
   </div>
 
   <h2 style="margin-top:22px"><span class="n">2</span> Dossiers d'images des films</h2>
@@ -155,6 +158,8 @@
   <div class="row" style="align-items:stretch">
     <div class="drop folder" id="dropW0" data-w="0"><b>📁 Semaine 1</b><br><span class="lbl">Dépose d'abord le fichier Excel (étape 1)</span><div class="rep"></div></div>
     <div class="drop folder" id="dropW1" data-w="1"><b>📁 Semaine 2</b><br><span class="lbl">Dépose d'abord le fichier Excel (étape 1)</span><div class="rep"></div></div>
+    <div class="drop folder" id="dropW2" data-w="2" hidden><b>📁 Semaine 3</b><br><span class="lbl">Dépose d'abord le fichier Excel (étape 1)</span><div class="rep"></div></div>
+    <div class="drop folder" id="dropW3" data-w="3" hidden><b>📁 Semaine 4</b><br><span class="lbl">Dépose d'abord le fichier Excel (étape 1)</span><div class="rep"></div></div>
   </div>
 
 </section>
@@ -323,10 +328,10 @@
   <div style="margin-top:14px"><button class="primary" id="btnFlyAll" style="display:block;width:100%;box-sizing:border-box;margin:0;font-size:16px;padding:12px 22px;justify-content:center">🎬 Générer tous les flyers (PBA et PBE)</button><div class="hint" style="margin:6px 0 0" id="flyAllProg"></div></div>
   <div id="flyCols" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px">
     <div class="flyCol" data-aud="PBA" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff">
-      <h3 style="margin:0 0 8px">PBA — films adultes</h3>
+      <h3 style="margin:0 0 8px">PBA — tous les films de la semaine</h3>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <label style="font-weight:600">Durée flyer 1 <input data-dur="1" placeholder="2:00" style="width:70px"></label>
-        <label style="font-weight:600">Durée flyer 2 <input data-dur="2" placeholder="= flyer 1" style="width:80px"></label></div>
+        <label style="font-weight:600" title="et les suivants">Durée flyers 2 et + <input data-dur="2" placeholder="= flyer 1" style="width:80px"></label></div>
       <div style="display:flex;flex-direction:column;gap:8px"><button class="primary" data-fly="1">Flyers PBA du …</button><button class="primary" data-fly="2">Flyers PBA du …</button></div>
       <div class="hint" data-prog style="margin-top:8px"></div><div data-out></div>
     </div>
@@ -334,7 +339,7 @@
       <h3 style="margin:0 0 8px">PBE — films enfants</h3>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <label style="font-weight:600">Durée flyer 1 <input data-dur="1" placeholder="2:00" style="width:70px"></label>
-        <label style="font-weight:600">Durée flyer 2 <input data-dur="2" placeholder="= flyer 1" style="width:80px"></label></div>
+        <label style="font-weight:600" title="et les suivants">Durée flyers 2 et + <input data-dur="2" placeholder="= flyer 1" style="width:80px"></label></div>
       <div style="display:flex;flex-direction:column;gap:8px"><button class="primary" data-fly="1">Flyers PBE du …</button><button class="primary" data-fly="2">Flyers PBE du …</button></div>
       <div class="hint" data-prog style="margin-top:8px"></div><div data-out></div>
     </div>
@@ -385,6 +390,7 @@ const DEFAULTS = {
   tCarousel:"09:30", tFilms:"10:00", synLen:"250",
   hallMusic:"1", hallIntroChoice:"auto", hallVol:"20", hallFadeIn:"1.0", hallFadeOut:"1.0", pbIntroChoice:"auto", pbVol:"20", pbFadeIn:"1.0", pbFadeOut:"1.0", pbRes:"4K", pbFps:"30", pbType:"TLR",
   dcpRes:"4K", dcpFps:"30", dcpChannels:"6", dcpTypeCarton:"POL", dcpTypeFlyer:"ADV", dcpMode:"separes",
+  progWeeks:"2",
   cAdult:"#80923E", cReduit:"#2D3B4D", cJeune:"#F6AE2D",
   p11A:"", p11E:"", p45A:"", p45E:"", pCezam:"", cCezam:"#1C64B4", c11A:"#C8553D", c11E:"#2A9D8F", c45A:"#7B4B94", c45E:"#E0628A"
 };
@@ -1263,12 +1269,20 @@ function pickFolder(){ return new Promise(res=>{ const i=document.createElement(
   i.onchange=()=>res([...i.files].map(f=>{ f._path=f.webkitRelativePath||f.name; return f; })); i.click(); }); }
 // Les deux semaines du fichier : celles citées dans son nom, sinon les deux premières semaines programmées
 let weekPair=[];
-function pairWeeks(){ const ws=newsletterWeeks(); weekPair=ws.slice(0,2).map(w=>weeks.indexOf(w)); }
+// durée de la programmation : 2, 3 ou 4 semaines (réglage partagé, 2 par défaut)
+const progN=()=>Math.max(2,Math.min(4,Number((typeof settings!=="undefined"&&settings.progWeeks)||2)||2));
+function pairWeeks(){ const N=progN(); let first=null;
+  // 1re semaine : le plus petit jour cité dans le nom du fichier (« Prog 2_9_et_16-12-2026 » → le 2), sinon la 1re semaine de l'Excel
+  const nums=(String(lastXlsxName||"").match(/\d+/g)||[]).map(Number); if(nums.length>=3 && nums[nums.length-1]>1900){ const days=nums.slice(0,-2).filter(n=>n>=1&&n<=31);
+    first=weeks.filter(w=>w.films.length && days.includes(w.start.getDate())).sort((a,b)=>a.start-b.start)[0]||null; }
+  if(!first) first=newsletterWeeks()[0]; if(!first){ weekPair=[]; return; }
+  const all=weeks.filter(w=>w.films.length && w.start>=first.start).sort((a,b)=>a.start-b.start);
+  weekPair=all.slice(0,N).map(w=>weeks.indexOf(w)); }
 const shortDate=d=>`${dnum(d)} ${MOIS_ABR[d.getMonth()]}`;
 function labelFolders(){
-  [0,1].forEach(i=>{
-    const el=$("#dropW"+i), w=weeks[weekPair[i]];
-    if(!w){ el.querySelector("b").textContent=`📁 Semaine ${i+1}`; el.querySelector(".lbl").textContent = weeks.length?"Pas de seconde semaine dans ce fichier":"Dépose d'abord le fichier Excel (étape 1)"; el.style.opacity=weeks.length?.5:1; return; }
+  [0,1,2,3].forEach(i=>{
+    const el=$("#dropW"+i), w=weeks[weekPair[i]]; if(!el) return; el.hidden=i>=progN();
+    if(!w){ el.querySelector("b").textContent=`📁 Semaine ${i+1}`; el.querySelector(".lbl").textContent = weeks.length?"Pas de semaine "+(i+1)+" dans ce fichier":"Dépose d'abord le fichier Excel (étape 1)"; el.style.opacity=weeks.length?.5:1; return; }
     const e=new Date(w.start); e.setDate(e.getDate()+6);
     el.style.opacity=1;
     el.querySelector("b").textContent=`📁 Images de la semaine du ${shortDate(w.start)} au ${shortDate(e)}`;
@@ -1278,7 +1292,7 @@ function labelFolders(){
 // accès mémorisé aux dossiers de semaine (sur cet ordinateur) : le PB Hall y prend les bandes-annonces des films du programme
 async function weekDirRemember(i, hp){ try{ const h=await hp; const w=weeks[weekPair[i]]; if(h && h.kind==="directory" && w){ await Store.set("weekDir:"+isoD(w.start), h); delete pbScanCache["S"+isoD(w.start)]; } }catch(e){} }
 async function filesFromHandle(h){ const out=[]; async function walk(d,pre){ for await(const [n,x] of d.entries()){ if(x.kind==="directory") await walk(x,pre+n+"/"); else { const f=await x.getFile(); f._path=pre+n; out.push(f); } } } await walk(h,h.name+"/"); return out; }
-[0,1].forEach(i=>{ const fe=$("#dropW"+i);
+[0,1,2,3].forEach(i=>{ const fe=$("#dropW"+i); if(!fe) return;
   const go=async files=>{ if(!weeks[weekPair[i]]){ fe.querySelector(".rep").innerHTML='<div class="report miss">Dépose d\'abord le fichier Excel (étape 1).</div>'; return; } await importFolder(files,i); shareWeek(i,files); };
   fe.addEventListener("click",async()=>{ if("showDirectoryPicker" in window){ try{ const h=await window.showDirectoryPicker({id:"semaine"+i, mode:"read"}); await weekDirRemember(i,h); go(await filesFromHandle(h)); }catch(e){} return; } go(await pickFolder()); });
   fe.addEventListener("dragover",e=>{ e.preventDefault(); fe.classList.add("over"); });
@@ -1390,7 +1404,7 @@ async function loadWorkbook(file, auto=true){
 let QUINZ=[];   // [{id, name, weeks:[iso, iso]}] triées par date
 const quinzActive=()=>{ try{ return localStorage.getItem("quinzActive")||""; }catch(e){ return ""; } };
 const quinzLbl=q=>{ const d=new Date((q.weeks&&q.weeks[0]||q.id)+"T12:00:00"); if(isNaN(d)) return q.name||"quinzaine";
-  const e=addDays(d,13); return `du ${pad(d.getDate())}/${pad(d.getMonth()+1)} au ${pad(e.getDate())}/${pad(e.getMonth()+1)}/${String(e.getFullYear()).slice(2)}`; };
+  const e=addDays(d,7*Math.max(2,(q.weeks||[]).length)-1); return `du ${pad(d.getDate())}/${pad(d.getMonth()+1)} au ${pad(e.getDate())}/${pad(e.getMonth()+1)}/${String(e.getFullYear()).slice(2)}`; };
 function curQuinz(){ if(!weeks.length||!weekPair.length) return null; const ws=weekPair.map(i=>weeks[i]).filter(Boolean); return {id:isoD(ws[0].start), weeks:ws.map(w=>isoD(w.start))}; }
 async function quinzLoadList(){ QUINZ=(await Store.get("quinzList"))||[];
   if(SHARED && sharedManifest){ const m=sharedManifest; if(m.quinz) QUINZ=m.quinz; else if(m.excel) QUINZ=[{id:"legacy", name:m.excel.name, key:"excel", weeks:[]}]; }
@@ -1398,11 +1412,11 @@ async function quinzLoadList(){ QUINZ=(await Store.get("quinzList"))||[];
 function renderQuinzBar(){
   const act=(curQuinz()||{}).id;
   // barres des autres onglets : boutons seuls
-  document.querySelectorAll(".quinzBar").forEach(b2=>{ b2.innerHTML=QUINZ.length>1?`<b style="font-size:14px">Quinzaine :</b>`+QUINZ.map(q=>`<button class="${q.id===act?"primary":"small"}" data-quinz="${esc(q.id)}">${q.id===act?"▶ ":""}${esc(quinzLbl(q))}</button>`).join(""):"";
+  document.querySelectorAll(".quinzBar").forEach(b2=>{ b2.innerHTML=QUINZ.length>1?`<b style="font-size:14px">Programmation :</b>`+QUINZ.map(q=>`<button class="${q.id===act?"primary":"small"}" data-quinz="${esc(q.id)}">${q.id===act?"▶ ":""}${esc(quinzLbl(q))}</button>`).join(""):"";
     b2.querySelectorAll("[data-quinz]").forEach(x=>x.onclick=()=>quinzSwitch(x.dataset.quinz)); });
   const bar=$("#quinzBar"); if(!bar) return;
-  bar.innerHTML=`<b style="font-size:14px">Quinzaines :</b>`+(QUINZ.length?QUINZ.map(q=>`<button class="${q.id===act?"primary":"small"}" data-quinz="${esc(q.id)}" title="${esc(q.name||"")}">${q.id===act?"▶ ":""}${esc(quinzLbl(q))}</button>`).join(""):'<span class="hint" style="margin:0">aucune : dépose l\'Excel ci-dessous</span>')
-    +`<span class="hint" style="margin:0">Deux quinzaines gardées. Un nouvel Excel remplace celle qui a les mêmes dates, sinon il s'ajoute et la plus ancienne est retirée (Excel et images).</span>`;
+  bar.innerHTML=`<b style="font-size:14px">Programmations :</b>`+(QUINZ.length?QUINZ.map(q=>`<button class="${q.id===act?"primary":"small"}" data-quinz="${esc(q.id)}" title="${esc(q.name||"")}">${q.id===act?"▶ ":""}${esc(quinzLbl(q))}</button>`).join(""):'<span class="hint" style="margin:0">aucune : dépose l\'Excel ci-dessous</span>')
+    +`<span class="hint" style="margin:0">Deux programmations gardées. Un nouvel Excel remplace celle qui a les mêmes dates, sinon il s'ajoute et la plus ancienne est retirée (Excel et images).</span>`;
   bar.querySelectorAll("[data-quinz]").forEach(b=>b.onclick=()=>quinzSwitch(b.dataset.quinz));
 }
 // enregistre la quinzaine de l'Excel qui vient d'être chargé ; false si elle est plus ancienne que les deux gardées
@@ -1454,6 +1468,12 @@ async function quinzSwitch(id){
   }catch(e){ console.warn(e); alert("Changement de quinzaine impossible : "+e.message); }
 }
 setTimeout(quinzLoadList,0);
+setTimeout(()=>{ const sel=$("#progWeeks"); if(!sel) return; sel.value=String(progN());
+  sel.onchange=async()=>{ settings.progWeeks=sel.value; const own={}; for(const k of Object.keys(DEFAULTS)) if(settings[k]!==DEFAULTS[k]) own[k]=settings[k];
+    await Store.set("settingsCommuns",own); try{ await shareSettings(); }catch(e){}
+    if(SHARED && weeks.length){ toast("Rechargement pour prendre les semaines de la nouvelle durée…"); setTimeout(()=>location.reload(),600); return; }
+    if(weeks.length){ pairWeeks(); labelFolders(); renderQuinzBar(); await showFilms(); renderInfoList(); }
+    renderHistList(); toast(`Programmation sur ${sel.value} semaines.`); }; },300);
 
 makeDrop($("#dropXlsx"),".xlsx,.xls,.xlsm",async file=>{
   try{ await loadWorkbook(file); await quinzSave(file); }
@@ -2714,7 +2734,7 @@ async function renderFlyer0(){
     return {week:w, news:byFirst.filter(f=>!flags(f).reprise), reps:byFirst.filter(f=>flags(f).reprise)}; });
   const tmp=canvas(10,10).getContext("2d"), GAP=30, W0=FW-2*FM;
   const headHs=[await flyerHeader(tmp,ws[0],false), await flyerHeader(tmp,ws[0],false,true)], footH=await flyerFooter(tmp,FM,0,W0,false);
-  const avail=k=>FH-headHs[k]-2*FM+30-footH;
+  const avail=k=>FH-headHs[Math.min(k,1)]-2*FM+30-footH;   // 1re page : grand en-tête ; pages suivantes : en-tête réduit
   // pour chaque face : 1 ou 2 colonnes de films, la disposition la plus lisible l'emporte
   const plans=[];
   for(let k=0;k<parts.length;k++){
@@ -2730,14 +2750,14 @@ async function renderFlyer0(){
     plans.push(best); }
   { const sMin=Math.min(...plans.map(p=>p.s)); plans.forEach(p=>p.s=sMin); }   // police identique sur les deux faces
   const plan={s:Math.min(...plans.map(p=>p.s)), syn:Math.min(...plans.map(p=>p.syn))};
-  const faces=[canvas(FW,FH),canvas(FW,FH)];
+  const faces=Array.from({length:Math.max(2,parts.length)},()=>canvas(FW,FH));   // une page par semaine de la programmation
   for(const c of faces){ const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,FW,FH); await flyerPageBg(x); }
-  for(let k=0;k<2;k++){
+  for(let k=0;k<faces.length;k++){
     const ctx=faces[k].getContext("2d"), pt=parts[k];
     const hasFoot = true;
     if(pt){
-      await flyerHeader(ctx,pt.week,true,k===1);
-      let y=headHs[k]+FM-30;
+      await flyerHeader(ctx,pt.week,true,k>=1);
+      let y=headHs[Math.min(k,1)]+FM-30;
       const keep=FLYER_LAYOUT; FLYER_LAYOUT=plans[k].style; FLY_WK=k; await rowsDraw(ctx,pt,FM,y,W0,plans[k].s,plans[k].syn,GAP,avail(k),plans[k].cols); FLYER_LAYOUT=keep;
     }
     await flyerFooter(ctx,FM,FH-footH,W0,true);
@@ -2756,7 +2776,7 @@ async function showFlyer(){
   $("#flyerProgress").textContent="Mise en page…";
   lastFlyer=await renderFlyer();
   const {faces,plan}=lastFlyer;
-  box.innerHTML=faces.map((c,i)=>{ const t=canvas(437,620); t.getContext("2d").drawImage(c,0,0,437,620); return `<figure><img src="${t.toDataURL("image/jpeg",.85)}" data-i="${i}" alt=""><figcaption>${i?"Verso — 2e semaine":"Recto — 1re semaine"}</figcaption></figure>`; }).join("");
+  box.innerHTML=faces.map((c,i)=>{ const t=canvas(437,620); t.getContext("2d").drawImage(c,0,0,437,620); return `<figure><img src="${t.toDataURL("image/jpeg",.85)}" data-i="${i}" alt=""><figcaption>${i===0?"Recto — 1re semaine":i===1?"Verso — 2e semaine":`Page ${i+1} — ${i+1}e semaine`}</figcaption></figure>`; }).join("");
   box.querySelectorAll("img").forEach(im=>im.onclick=()=>{ $("#zoom img").src=faces[+im.dataset.i].toDataURL("image/jpeg",.9); $("#zoom").style.display="flex"; });
   const noSyn=lastFlyer.news.filter(f=>!(findDetails(f.key)||{}).synopsis).map(f=>titleOf(f));
   const noPost=[...new Set(lastFlyer.weeks.flatMap(w=>w.films).filter(f=>!filmState[f.key].poster).map(f=>titleOf(f)))];
@@ -2772,7 +2792,7 @@ $("#btnFlyer").onclick=async()=>{ if(weeks.length && !await requirePosters(fortn
 $("#btnFlyerPdf").onclick=async()=>{ if(!lastFlyer) return; if(!window.jspdf){ $("#flyerProgress").textContent="PDF indisponible (bibliothèque non chargée)."; return; }
   await saveFile(`flyer_A5_quinzaine_${isoD(lastFlyer.weeks[0].start)}.pdf`, await flyerPDF(lastFlyer.faces)); };
 $("#btnFlyerJpg").onclick=async()=>{ if(!lastFlyer) return; const z=new JSZip();
-  z.file("flyer_recto.jpg", await toBlob(lastFlyer.faces[0])); z.file("flyer_verso.jpg", await toBlob(lastFlyer.faces[1]));
+  for(let i=0;i<lastFlyer.faces.length;i++) z.file(i===0?"flyer_recto.jpg":i===1?"flyer_verso.jpg":`flyer_page${i+1}.jpg`, await toBlob(lastFlyer.faces[i]));
   await saveFile(`flyer_A5_quinzaine_${isoD(lastFlyer.weeks[0].start)}_images.zip`, await z.generateAsync({type:"blob"})); };
 
 
@@ -3255,6 +3275,7 @@ async function loadSharedCommon(m){
     else if(c.assets){ assets[a.k]=orig; await Store.del("asset:"+a.k); }   // la base partagée fait foi
   }
   if(c.settings){ try{ const r=await api("GET","file/common%2Fsettings.json"); const own=await r.json(); settings={...DEFAULTS,...own}; await Store.set("settingsCommuns",own); }catch(e){ console.warn(e); } }
+  { const ps=$("#progWeeks"); if(ps) ps.value=String(progN()); }
   renderAssets(); refreshVisuals();
 }
 let detailsTimer=null;
@@ -3421,19 +3442,20 @@ async function histLoad(){
 }
 // Semaines des flyers écran : les 4 plus récentes de l'historique (Excel passés gardés en mémoire), triées par date réelle
 // (le passage de décembre à janvier se fait tout seul : les dates portent l'année). Cochées par défaut : les 3 plus récentes.
-const flyerRecent=()=>Object.keys(weekHist).sort().slice(-4);
+const flyerRecent=()=>Object.keys(weekHist).sort().slice(-(progN()+2));
 function flyerSel(){ const rec=flyerRecent(); let o=null; try{ o=JSON.parse(localStorage.getItem("flyerSel")||"null"); }catch(e){}
-  if(!o || o.latest!==rec[rec.length-1]) return rec.slice(-3);     // nouvelle semaine arrivée : retour au choix par défaut
+  if(!o || o.latest!==rec[rec.length-1] || o.n!==progN()) return rec.slice(-(progN()+1));     // nouvelle semaine ou autre durée : retour au choix par défaut
   return rec.filter(k=>o.keys.includes(k)); }
 function renderHistList(){
   const el=$("#pbHist"); if(!el) return;
   const rec=flyerRecent(); if(!rec.length){ el.innerHTML="Aucune semaine connue : dépose l'Excel dans l'onglet Base de données."; return; }
   const sel=flyerSel(), lbl=k=>{ const d=new Date(weekHist[k].start), e=addDays(d,6); return `semaine du ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)} au ${pad(e.getDate())}/${pad(e.getMonth()+1)}`; };
-  el.innerHTML=`<b>Semaines des flyers</b> (les 4 plus récentes gardées en mémoire) : ${rec.map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-hw="${k}" ${sel.includes(k)?"checked":""}> ${lbl(k)}</label>`).join("")}
-    <div style="margin-top:4px">Flyer 1 : les 3 semaines cochées · Flyer 2 : les 2 plus récentes des semaines cochées.</div>`;
+  const N=progN();
+  el.innerHTML=`<b>Semaines des flyers</b> (les ${N+2} plus récentes gardées en mémoire) : ${rec.map(k=>`<label style="margin-right:12px;white-space:nowrap"><input type="checkbox" data-hw="${k}" ${sel.includes(k)?"checked":""}> ${lbl(k)}</label>`).join("")}
+    <div style="margin-top:4px">${Array.from({length:N},(_,i)=>`Flyer ${i+1} : ${i===0?`les ${N+1} semaines cochées`:`les ${N+1-i} plus récentes`}`).join(" · ")}.</div>`;
   el.querySelectorAll("[data-hw]").forEach(cb=>cb.onchange=()=>{ const keys=[...el.querySelectorAll("[data-hw]:checked")].map(x=>x.dataset.hw);
-    if(keys.length>3){ cb.checked=false; toast("3 semaines au maximum (Flyer 1)."); return; }
-    try{ localStorage.setItem("flyerSel",JSON.stringify({keys, latest:rec[rec.length-1]})); }catch(e){} flyerButtonsRefresh(); });
+    if(keys.length>N+1){ cb.checked=false; toast(`${N+1} semaines au maximum (Flyer 1).`); return; }
+    try{ localStorage.setItem("flyerSel",JSON.stringify({keys, latest:rec[rec.length-1], n:N})); }catch(e){} flyerButtonsRefresh(); });
   flyerButtonsRefresh();
 }
 const weekStartOf=d=>{ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()-3+7)%7)); return x; };   // mercredi
@@ -3753,10 +3775,15 @@ try{ const r=localStorage.getItem("pbDcpRes")||(settings.dcpRes||DEFAULTS.dcpRes
 try{ const v=localStorage.getItem("pbLoop"), v2=localStorage.getItem("pbLoop2"); if(v!=null&&$("#pbLoop")) $("#pbLoop").value=v; if(v2!=null&&$("#pbLoop2")) $("#pbLoop2").value=v2; if(localStorage.getItem("pbTrans")==="0"&&$("#pbTrans")) $("#pbTrans").checked=false; }catch(e){}
 /* ---- Flyers écran PBA / PBE : une vidéo en boucle par bouton ---- */
 // semaines du flyer n : Flyer 1 = les 3 semaines cochées, Flyer 2 = les 2 plus récentes ; libellé = date de la 1re semaine
-function flyerWeeksOf(n){ const sel=flyerSel().map(k=>new Date(weekHist[k].start)); return n===1?sel.slice(-3):sel.slice(-2); }
+// flyer n (1 à N) : les N+2-n semaines cochées les plus récentes (N=2 : flyer 1 = 3 semaines, flyer 2 = 2 semaines)
+function flyerWeeksOf(n){ const sel=flyerSel().map(k=>new Date(weekHist[k].start)); return sel.slice(-(progN()+2-n)); }
 const flyDurKey=(aud,n)=>`flyDur_${aud}_${n}`;
 function flyerButtonsRefresh(){
   document.querySelectorAll("#flyCols .flyCol").forEach(col=>{ const aud=col.dataset.aud;
+    // un bouton par semaine de la programmation
+    const bx=col.querySelector("[data-fly]").parentElement, N=progN();
+    while(bx.querySelectorAll("[data-fly]").length<N){ const b=document.createElement("button"); b.className="primary"; b.dataset.fly=bx.querySelectorAll("[data-fly]").length+1; bx.appendChild(b); }
+    bx.querySelectorAll("[data-fly]").forEach(b=>b.hidden=+b.dataset.fly>N);
     col.querySelectorAll("[data-fly]").forEach(b=>{ const ws=flyerWeeksOf(+b.dataset.fly); b.textContent=ws.length?`Flyers ${aud} du ${pad(ws[0].getDate())}/${pad(ws[0].getMonth()+1)}`:`Flyers ${aud} (coche des semaines)`; b.disabled=!ws.length; });
     col.querySelectorAll("[data-dur]").forEach(i=>{ try{ const v=localStorage.getItem(flyDurKey(aud,i.dataset.dur)); if(v!=null && !i.dataset.init) i.value=v; }catch(e){} i.dataset.init="1";
       i.onchange=()=>{ try{ localStorage.setItem(flyDurKey(aud,i.dataset.dur),i.value); }catch(e){} }; }); });
@@ -3769,7 +3796,8 @@ async function generateFlyer(aud, n, col){
   const kid=aud==="PBE", ws=[], skip=[];
   for(const d of days){ const w=histWeek(d); if(!w){ skip.push(`${shortDate(d)} (Excel absent)`); continue; }
     for(const f of w.films) if(!filmState[f.key]){ const s0=(await Store.get("film:"+f.key))||{}; filmState[f.key]={...s0,...charOf(f)}; }
-    const films=w.films.filter(f=>!!hallGuessKid(f)===kid); if(films.length) ws.push({...w, films}); else skip.push(`${shortDate(d)} (aucun film ${kid?"enfants":"adultes"})`); }
+    // PBA : tous les films de la semaine ; PBE : seulement les films enfants
+    const films=kid?w.films.filter(f=>!!hallGuessKid(f)):w.films; if(films.length) ws.push({...w, films}); else skip.push(`${shortDate(d)} (aucun film ${kid?"enfants":""})`); }
   if(!ws.length){ pr.textContent=`Rien à mettre dans ce flyer : ${skip.join(", ")}.`; return; }
   if(!await requirePosters(ws.flatMap(w=>w.films),`Flyer ${aud}`)) return;
   const fps=Number($("#pbFps").value)||30, mode=$("#pbMode").value, trans=$("#pbTrans").checked;
@@ -3790,7 +3818,7 @@ async function generateFlyer(aud, n, col){
 // tous les flyers d'un coup : PBA 1, PBA 2, PBE 1, PBE 2, l'un après l'autre (en arrière-plan)
 document.addEventListener("click",e=>{ if(!(e.target&&e.target.id==="btnFlyAll")) return;
   const pr=$("#flyAllProg");
-  bgTask("fly-all","Tous les flyers écran","flyerspb",pr,async()=>{ const jobs=[...document.querySelectorAll("#flyCols [data-fly]")].filter(b=>!b.disabled); let i=0;
+  bgTask("fly-all","Tous les flyers écran","flyerspb",pr,async()=>{ const jobs=[...document.querySelectorAll("#flyCols [data-fly]")].filter(b=>!b.disabled && !b.hidden); let i=0;
     for(const b of jobs){ i++; const col=b.closest(".flyCol"); pr.textContent=`${i}/${jobs.length} : ${b.textContent}…`;
       try{ await generateFlyer(col.dataset.aud,+b.dataset.fly,col); }catch(err){ col.querySelector("[data-prog]").textContent="Erreur : "+err.message; } }
     pr.textContent=`✓ ${jobs.length} flyers traités (voir chaque colonne).`; }); });
