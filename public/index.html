@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 14h40</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 17h35</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -2113,7 +2113,10 @@ async function renderEcran(f, seances, out){
   // encart VO : sous l'affiche, centré, léger chevauchement
   let voImg=null, voW=0, voH=0, voOver=0;
   if(isVO && assets.voLogo){ voImg=await loadCharLogo(assets.voLogo); if(voImg){ const r=vignetteRow([voImg],940,170,440,0); voW=r.ws[0]; voH=r.H; voOver=6; } }   // ne mord que de 6 px sur le liseré de l'affiche
-  const voExtra = voImg ? voH-voOver : 0;
+  // VO + tarifs : le logo VO se met au centre de la ligne des tarifs (l'affiche gagne la place de l'encart)
+  const TL0=ecranTarifs?filmTarifs(f, seances):[], voInRow=!!(voImg && ecranTarifs && TL0.length>=2);
+  if(voInRow){ const mw=TL0.length===2?400:220, r=vignetteRow([voImg],mw,Math.min(170,badgeD*.8),mw,0); voW=r.ws[0]; voH=r.H; }
+  const voExtra = voImg && !voInRow ? voH-voOver : 0;
   // l'affiche prend la hauteur restante
   const poster=await loadImg(st.poster), B=7;
   const maxH = SH-(row?0:TOP)-BOTTOM-rowH-voExtra-GAP-badgeH-bh, maxW=912;
@@ -2137,13 +2140,16 @@ async function renderEcran(f, seances, out){
   else { ctx.fillStyle="rgba(255,255,255,.15)"; ctx.fillRect(px,py,pw,ph);
     ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font=`64px ${FONT}`; ctx.fillText(titleOf(f).toUpperCase(),540,py+ph/2); }
   y=py+ph;
-  if(voImg){ shadowOn(ctx,12,.3,4); ctx.drawImage(voImg,(W-voW)/2,y-voOver,voW,voH); shadowOff(ctx); y+=voExtra; }
+  if(voImg && !voInRow){ shadowOn(ctx,12,.3,4); ctx.drawImage(voImg,(W-voW)/2,y-voOver,voW,voH); shadowOff(ctx); y+=voExtra; }
   y+=GAP;
   // 3. pastilles de tarifs (pas de tarif -16 ans pour les films en VO)
   if(ecranTarifs){
     const cy=y+badgeD/2;
-    const TL=filmTarifs(f, seances), DD=272*BS;
-    if(TL.length===2){ drawTarif(ctx,TL[0],250,cy,DD,-8); drawTarif(ctx,TL[1],830,cy,DD,8); }   // aux deux bords : le centre reste libre pour les vignettes sous l'affiche
+    const TL=TL0, DD=272*BS;
+    if(voInRow){ shadowOn(ctx,12,.3,4); ctx.drawImage(voImg,(W-voW)/2,cy-voH/2,voW,voH); shadowOff(ctx);   // VO au centre, tarifs alignés de part et d'autre
+      if(TL.length===2){ drawTarif(ctx,TL[0],200,cy,DD,-8); drawTarif(ctx,TL[1],880,cy,DD,8); }
+      else { const d3=DD*.85; drawTarif(ctx,TL[0],115,cy,d3,-8); drawTarif(ctx,TL[1],315,cy,d3,0); drawTarif(ctx,TL[2],865,cy,d3,8); } }
+    else if(TL.length===2){ drawTarif(ctx,TL[0],250,cy,DD,-8); drawTarif(ctx,TL[1],830,cy,DD,8); }   // aux deux bords : le centre reste libre pour les vignettes sous l'affiche
     else { drawTarif(ctx,TL[0],250,cy,DD,-8); drawTarif(ctx,TL[1],540,cy,DD,0); drawTarif(ctx,TL[2],830,cy,DD,8); }
     y+=badgeH;
   }
