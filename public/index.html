@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 12h20</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 14h40</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -314,7 +314,7 @@
 <section data-tab="flyerspb" hidden>
   <h2>🎞️ Flyers écran — vidéos MP4 4K (taille réglée dans la base commune)</h2>
   <div class="quinzBar row" style="gap:10px;align-items:center;margin:4px 0 12px"></div>
-  <p class="hint">Chaque flyer est une vidéo qui enchaîne en boucle les écrans des semaines choisies (un écran par semaine, 7 à 10 s, fondu entre deux écrans) jusqu'à la durée réglée. Flyer 1 : les 3 semaines cochées ; Flyer 2 : les 2 plus récentes. <b>PBA</b> : films adultes ; <b>PBE</b> : films enfants (même classement que PB Hall, bouton ⇄).</p>
+  <p class="hint">Chaque flyer est une vidéo qui enchaîne en boucle les écrans des semaines choisies (un écran par semaine, 7 à 10 s, fondu entre deux écrans) jusqu'à la durée réglée. Flyer 1 : les 3 semaines cochées ; Flyer 2 : les 2 plus récentes. <b>PBA</b> : films adultes ; <b>PBE</b> : mêmes semaines et mêmes films que les PBA ; coche « Films pour enfants uniquement » pour ne garder que les films enfants (même classement que PB Hall, bouton ⇄).</p>
   <div class="hint" id="pbHist" style="margin:0 0 8px"></div>
   <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">
     <div class="drop" id="dropOldXlsx" style="min-height:0;padding:10px 14px;flex:0 0 auto">➕ Ajouter un ancien Excel (semaines passées)</div>
@@ -336,7 +336,8 @@
       <div class="hint" data-prog style="margin-top:8px"></div><div data-out></div>
     </div>
     <div class="flyCol" data-aud="PBE" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff">
-      <h3 style="margin:0 0 8px">PBE — films enfants</h3>
+      <h3 style="margin:0 0 8px">PBE — même programmation que les PBA</h3>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:600;margin:0 0 10px;cursor:pointer"><input type="checkbox" id="pbeKidOnly" style="width:18px;height:18px"> Films pour enfants uniquement</label>
       <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <label style="font-weight:600">Durée flyer 1 <input data-dur="1" placeholder="2:00" style="width:70px"></label>
         <label style="font-weight:600" title="et les suivants">Durée flyers 2 et + <input data-dur="2" placeholder="= flyer 1" style="width:80px"></label></div>
@@ -3548,7 +3549,7 @@ function redUprights(img){
     cx=e; }
   return zones;
 }
-async function drawFondEcran(w, withLogo=true){ syncScreenW();
+async function drawFondEcran(w, withLogo=true, oneLine=false){ syncScreenW();
   const c=canvas(EW,EH), ctx=c.getContext("2d");
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,EW,EH);
   const src=assets.fondEcran||assets.flyerBg, bg=src?await loadImg(src):null;
@@ -3556,17 +3557,23 @@ async function drawFondEcran(w, withLogo=true){ syncScreenW();
   // texte en haut à droite (mêmes position et taille que le modèle Canva)
   await applyTitleFont(); try{ await document.fonts.load('100px "TitreSemaine"'); }catch(e){}
   const e=new Date(w.start); e.setDate(e.getDate()+6);
-  // même mois : « Semaine du 18 au 24 novembre » ; deux mois : « Semaine du 25 novembre au 1er décembre »
+  // même mois : « Semaine du 18 au 24 novembre » sur une seule ligne ; deux mois : « Semaine du 25 novembre » / « au 1er décembre » sur deux lignes
   const same=w.start.getMonth()===e.getMonth();
-  const L=same?[`Semaine du ${w.start.getDate()===1?"1er":w.start.getDate()}`, `au ${dateFr(e)}`]:[`Semaine du ${dateFr(w.start)}`, `au ${dateFr(e)}`];
+  const L2=same?[`Semaine du ${w.start.getDate()===1?"1er":w.start.getDate()}`, `au ${dateFr(e)}`]:[`Semaine du ${dateFr(w.start)}`, `au ${dateFr(e)}`];
+  let L=same&&oneLine?[`Semaine du ${w.start.getDate()===1?"1er":w.start.getDate()} au ${dateFr(e)}`]:[`Semaine du ${dateFr(w.start)}`, `au ${dateFr(e)}`];
   // zone autorisée : à droite du montant rouge « CINEMA » de la photo (s'il existe), marge de 80 px
   const zones=bg?redUprights(bg):[], xMin=Math.max(120, ...zones.filter(z=>z[1]<EW*.75).map(z=>z[1]+80)), xMax=EW-120;
   // taille 95 dans Canva = 126,7 px sur 3996 px ; bloc centré à x≈2910 (comme le modèle), sinon décalé / réduit pour rester dans la zone
-  ctx.font='100px "TitreSemaine"'; const w1=Math.max(...L.map(t=>ctx.measureText(t).width));
-  const fs=Math.min(95*4/3, 100*(xMax-xMin)/w1), half=w1*fs/200;
-  const cx=Math.max(xMin+half, Math.min(2910, xMax-half));
+  ctx.font='100px "TitreSemaine"'; const FS0=95*4/3, wOf=A=>Math.max(...A.map(t=>ctx.measureText(t).width));
+  // une ligne trop longue pour la place (texte réduit de plus de 15 %) : on revient aux deux lignes
+  if(L.length===1 && 100*(xMax-xMin)/wOf(L)<FS0*.85) L=L2;
+  const w1=wOf(L), fs=Math.min(FS0, 100*(xMax-xMin)/w1), half=w1*fs/200;
+  // une ligne : calée à droite comme le bloc de deux lignes (bord droit au même endroit), sinon centrée à x≈2910
+  const cx=L.length===1?Math.max(xMin+half, Math.min(2910+wOf(L2)*FS0/200-half, xMax-half)):Math.max(xMin+half, Math.min(2910, xMax-half));
   ctx.font=`${fs}px "TitreSemaine"`; ctx.fillStyle="#bf221a"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-  const b1=190*fs/(95*4/3); ctx.fillText(L[0],cx,b1); ctx.fillText(L[1],cx,b1+fs*1.38);
+  const b1=190*fs/FS0;
+  if(L.length===1){ const by=b1+fs*.69; ctx.fillText(L[0],cx,by); c._textBox={x:cx-half, y:0, w:half*2, h:by+fs*.3}; }   // au milieu de la place des deux lignes
+  else { ctx.fillText(L[0],cx,b1); ctx.fillText(L[1],cx,b1+fs*1.38); c._textBox={x:cx-half, y:0, w:half*2, h:b1+fs*1.38+fs*.3}; }
   // logo du cinéma en bas à gauche
   const lg=withLogo&&assets.logo?await loadTrimmed(assets.logo):null;
   if(lg){ const lw=345, lh=lw*lg.height/lg.width; ctx.drawImage(lg,100,2070-lh,lw,lh); }
@@ -3624,7 +3631,7 @@ function pbGrid(n, X0, Y0, AW, AH){
 }
 async function preparePB(w){ syncScreenW();
   try{ await document.fonts.load('100px "Ecran"',"mercredi 4 - 20h30"); await document.fonts.load('800 100px "Ecran"',"TOUJOURS"); }catch(e){}
-  const bg=await drawFondEcran(w,false), ctx=bg.getContext("2d");
+  const bg=await drawFondEcran(w,false,true), ctx=bg.getContext("2d");
   const films=[...w.films].sort((a,b)=>a.seances[0]-b.seances[0]);
   // logo du cinéma : même taille qu'avant (345 px de large), en bas de l'écran, placé là où il reste à distance de tout (80 px minimum)
   const logo=assets.logo?await loadTrimmed(assets.logo):null, LW=345, LH=logo?LW*logo.height/logo.width:0, LY=2070-LH, GAP=80;
@@ -3642,13 +3649,14 @@ async function preparePB(w){ syncScreenW();
   let cells=null, logoX=100;
   // logo toujours en bas à gauche : la grille descend tant qu'elle reste à 80 px du logo
   const logoR={x:100,y:LY,w:LW,h:LH};
-  for(let bottom=2100; bottom>=1300; bottom-=15){ cells=pbGrid(films.length, 150, 410, EW-300, bottom-410); if(!logo || Math.min(...approx(cells).map(q=>dist(logoR,q)))>=GAP) break; }
+  const T0=Math.max(410, Math.round(((bg._textBox||{}).h||0)+70));
+  for(let bottom=2100; bottom>=1300; bottom-=15){ cells=pbGrid(films.length, 150, T0, EW-300, bottom-T0); if(!logo || Math.min(...approx(cells).map(q=>dist(logoR,q)))>=GAP) break; }
   const logoZone={x:logoX-GAP, y:LY-GAP, w:LW+2*GAP, h:LH+2*GAP}, hitsZone=r=>dist(r,logoZone)<=0;
   const blinkers=[];
   // effet « imparfait » : décalages et tailles légèrement variables, toujours les mêmes pour une semaine donnée
   { let seed=[...isoD(w.start)].reduce((h,ch)=>Math.imul(h^ch.charCodeAt(0),16777619),2166136261)>>>0;
     const rnd=()=>{ seed=(seed+0x6D2B79F5)>>>0; let t=seed; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
-    const top=410, bottom=cells.reduce((m,c)=>Math.max(m,c.y+c.ph),0)+cells[0].ph*.06;
+    const top=T0, bottom=cells.reduce((m,c)=>Math.max(m,c.y+c.ph),0)+cells[0].ph*.06;
     for(const c of cells){
       const k=.9+rnd()*.1, nw=c.pw*k, nh=c.ph*k;                     // un peu plus petite ou non
       const dx=(rnd()-.5)*c.pw*.35, dy=(rnd()-.5)*c.ph*.18;
@@ -3694,7 +3702,9 @@ async function preparePB(w){ syncScreenW();
     }
     // « Toujours à l'affiche » (reprise) : tampon à cheval sur le bord droit de l'affiche, clignotant
     if(fl.reprise){ const sw=c.pw*.62, im=stampCache[sw]||(stampCache[sw]=stampToujours(sw));
-      const it={im, x:c.x+c.pw-im.width*.42, y:Math.max(c.y-im.height*.1, by-im.height*.78), w:im.width, h:im.height}; blinkers.push(it); used.push(it); }
+      const it={im, x:c.x+c.pw-im.width*.42, y:Math.max(c.y-im.height*.1, by-im.height*.78), w:im.width, h:im.height};
+      { const tb=bg._textBox; if(tb && it.x<tb.x+tb.w && it.x+it.w>tb.x && it.y<tb.h+20) it.y=tb.h+20; }
+      blinkers.push(it); used.push(it); }
   }
   // position définitive du logo d'après les zones réellement occupées
   if(logo) ctx.drawImage(logo, 100, LY, LW, LH);   // en bas à gauche de l'écran
@@ -3863,11 +3873,11 @@ async function generateFlyer(aud, n, col){
   if(!cartonSupported()){ pr.innerHTML='<span style="color:#b71c1c">Ce navigateur ne sait pas fabriquer de vidéo MP4. Ouvre l\'outil avec Chrome ou Edge.</span>'; return; }
   hallKid=(await Store.get("hallKid"))||hallKid||{};
   const days=flyerWeeksOf(n); if(!days.length){ pr.textContent="Coche des semaines dans la liste ci-dessus."; return; }
-  const kid=aud==="PBE", ws=[], skip=[];
+  const kid=aud==="PBE", kidOnly=!!($("#pbeKidOnly")&&$("#pbeKidOnly").checked), ws=[], skip=[];
   for(const d of days){ const w=histWeek(d); if(!w){ skip.push(`${shortDate(d)} (Excel absent)`); continue; }
     for(const f of w.films) if(!filmState[f.key]){ const s0=(await Store.get("film:"+f.key))||{}; filmState[f.key]={...s0,...charOf(f)}; }
-    // PBA : tous les films de la semaine ; PBE : seulement les films enfants
-    const films=kid?w.films.filter(f=>!!hallGuessKid(f)):w.films; if(films.length) ws.push({...w, films}); else skip.push(`${shortDate(d)} (aucun film ${kid?"enfants":""})`); }
+    // PBA et PBE : tous les films de la semaine ; PBE : seulement les films enfants si la case est cochée
+    const films=(kid&&kidOnly)?w.films.filter(f=>!!hallGuessKid(f)):w.films; if(films.length) ws.push({...w, films}); else skip.push(`${shortDate(d)} (aucun film${kid&&kidOnly?" enfants":""})`); }
   if(!ws.length){ pr.textContent=`Rien à mettre dans ce flyer : ${skip.join(", ")}.`; return; }
   if(!await requirePosters(ws.flatMap(w=>w.films),`Flyer ${aud}`)) return;
   const fps=Number($("#pbFps").value)||30, mode=$("#pbMode").value, trans=$("#pbTrans").checked;
@@ -3895,6 +3905,8 @@ document.addEventListener("click",e=>{ if(!(e.target&&e.target.id==="btnFlyAll")
 document.addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("#flyCols [data-fly]"); if(!b) return;
   const col=b.closest(".flyCol"), aud=col.dataset.aud, n=+b.dataset.fly;
   bgTask(`fly-${aud}-${n}`, `${b.textContent}`, "flyerspb", col.querySelector("[data-prog]"), ()=>generateFlyer(aud,n,col)); });
+// case « films pour enfants uniquement » des PBE : mémorisée sur cet ordinateur
+{ const cb=$("#pbeKidOnly"); if(cb){ try{ cb.checked=localStorage.getItem("pbeKidOnly")==="1"; }catch(e){} cb.onchange=()=>{ try{ localStorage.setItem("pbeKidOnly",cb.checked?"1":"0"); }catch(e){} }; } }
 document.addEventListener("click",e=>{ if(e.target && e.target.id==="btnPB") bgTask("flyerspb","Flyers écran","flyerspb","#pbProgress",generatePB); });
 
 /* ========================== Éditeur de carton (retouches dans l'outil) ========================== */
