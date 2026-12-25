@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 08/12/2026 00h35</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 12h20</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -584,6 +584,11 @@ function cellDate(v){
   if(typeof v==="number" && v>20000 && v<80000){ const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
   return null;
 }
+// Année des dates : une date tapée sans année dans Excel (« 06/01 » tapé en décembre) prend l'année en cours.
+// Une date de plus de 200 jours dans le passé est donc l'année suivante (janvier qui suit décembre).
+function fixYear(d){ if(!d) return d; const lim=new Date(); lim.setHours(0,0,0,0); lim.setDate(lim.getDate()-200);
+  const x=new Date(d); if(lim-x>3*366*864e5) return x; while(x<lim) x.setFullYear(x.getFullYear()+1); return x; }
+const isoYearBefore=iso=>(Number(iso.slice(0,4))-1)+iso.slice(4);
 function cellTimes(v){
   if(v==null || v==="") return [];
   if(v instanceof Date) return [[v.getHours(), v.getMinutes()]];
@@ -604,7 +609,7 @@ function parseWorkbook(buf){
       const row=rows[r]||[];
       for(let c=1;c<row.length;c++){
         if(norm(row[c-1])==="du" && cellDate(row[c])){
-          const start=cellDate(row[c]);
+          const start=fixYear(cellDate(row[c]));
           // en-têtes : ligne des jours + ligne "Film"
           let dayRow=-1, filmRow=-1;
           for(let k=r;k<Math.min(r+5,rows.length);k++){
@@ -1423,12 +1428,15 @@ function renderQuinzBar(){
 // enregistre la quinzaine de l'Excel qui vient d'être chargé ; false si elle est plus ancienne que les deux gardées
 async function quinzSave(file){
   const cq=curQuinz(); if(!cq) return true;
-  const list=[...QUINZ.filter(q=>q.id!=="legacy" || !SHARED)];
+  // quinzaine déjà enregistrée avec la mauvaise année (même jour, an d'avant) : remplacée par celle-ci
+  const ghostIds=new Set(cq.weeks.map(isoYearBefore).filter(g=>g<isoD(addDays(new Date(),-200))));
+  const ghosts=QUINZ.filter(q=>ghostIds.has(q.id));
+  const list=[...QUINZ.filter(q=>(q.id!=="legacy" || !SHARED) && !ghostIds.has(q.id))];
   const known=list.find(q=>q.id===cq.id);
   if(!known && list.length>=2 && cq.id<list[0].id){ alert("Cette quinzaine est plus ancienne que les deux quinzaines gardées : elle n'est pas enregistrée."); return false; }
   const entry={id:cq.id, name:file.name, weeks:cq.weeks, key:"excel/"+cq.id};
   let L=[...list.filter(q=>q.id!==cq.id && q.id!=="legacy"), entry].sort((a,b)=>a.id.localeCompare(b.id));
-  const removed=L.length>2?L.slice(0,L.length-2):[]; L=L.slice(-2);
+  const removed=[...ghosts, ...(L.length>2?L.slice(0,L.length-2):[])]; L=L.slice(-2);
   await Store.set("quinzFile:"+cq.id,{name:file.name, buf:await file.arrayBuffer()});
   for(const r of removed) await Store.del("quinzFile:"+r.id);
   QUINZ=L; await Store.set("quinzList",L); try{ localStorage.setItem("quinzActive",cq.id); }catch(e){}
@@ -3479,7 +3487,8 @@ let weekHist={};
 const serWeek=w=>({start:w.start.toISOString(), films:w.films.map(f=>({...f, seances:f.seances.map(d=>({t:d.toISOString(), lang:d.lang||"", showLang:d.showLang||""}))}))});
 const deserWeek=o=>({start:new Date(o.start), films:o.films.map(f=>({...f, seances:f.seances.map(x=>{ const d=new Date(x.t); d.lang=x.lang; d.showLang=x.showLang; return d; })}))});
 function histMerge(ws, share=true, overwrite=true){
-  for(const w of ws) if(w.films.length && (overwrite || !weekHist[isoD(w.start)])) weekHist[isoD(w.start)]=serWeek(w);
+  for(const w of ws) if(w.films.length && (overwrite || !weekHist[isoD(w.start)])){ weekHist[isoD(w.start)]=serWeek(w);
+    const ghost=isoYearBefore(isoD(w.start)), lim=isoD(addDays(new Date(),-200)); if(weekHist[ghost] && ghost<lim) delete weekHist[ghost]; }
   // on garde 12 semaines
   const keys=Object.keys(weekHist).sort(); keys.slice(0,Math.max(0,keys.length-12)).forEach(k=>delete weekHist[k]);
   Store.set("weekHist",weekHist);
