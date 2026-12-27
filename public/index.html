@@ -124,7 +124,7 @@
 <header>
   <div>
     <h1>Publications <span>Grand Écran</span></h1>
-    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 25/12/2026 17h35</span></p>
+    <p>Excel de programmation → réseaux sociaux, écrans dynamiques, flyers, affiches A3, cartons écran <span style="opacity:.6;font-size:12px">· version du 27/12/2026 19h10</span></p>
   </div>
   <span class="cloud" id="cloudState">…</span>
 </header>
@@ -261,7 +261,11 @@
 <section data-tab="ecrans" hidden>
   <h2><span class="n">3</span> Écrans dynamiques <span class="hint" style="margin:0;font-weight:400">— images verticales 1080 × 1920 px</span></h2>
   <div class="quinzBar row" style="gap:10px;align-items:center;margin:4px 0 12px"></div>
-  <p class="hint">Un écran par film, précédé de « À l'affiche cette semaine » puis de « À venir ». Clique sur une pastille pour choisir la couleur du fond (le texte des séances prend la même couleur). Clique sur un aperçu pour l'agrandir. Les vignettes des caractéristiques cochées (Reprise, Sortie nationale, Entrée gratuite…) se placent automatiquement au-dessus de l'affiche. Les affiches viennent des dossiers d'images (onglet Base de données).</p>
+  <p class="hint">Pour chaque semaine de la période : un écran de présentation avec ses dates (« À l'affiche cette semaine » pour la 1re, « À venir » pour les suivantes), puis un écran par film avec ses séances de la semaine. Clique sur une pastille pour choisir la couleur du fond (le texte des séances prend la même couleur). Clique sur un aperçu pour l'agrandir. Les vignettes des caractéristiques cochées (Reprise, Sortie nationale, Entrée gratuite…) se placent automatiquement au-dessus de l'affiche. Les affiches viennent des dossiers d'images (onglet Base de données).</p>
+  <div class="row" style="gap:14px;align-items:center;margin:6px 0 12px;font-size:14px;font-weight:600">
+    <label style="display:flex;gap:6px;align-items:center">Début de la période : mercredi <select id="ecranStart" style="font-size:14px;padding:5px 6px"></select></label>
+    <label style="display:flex;gap:6px;align-items:center">Durée <select id="ecranN" style="font-size:14px;padding:5px 6px"><option value="1">1 semaine</option><option value="2">2 semaines</option><option value="3">3 semaines</option><option value="4">4 semaines</option></select></label>
+    <span class="hint" style="margin:0;font-weight:400">par défaut : le mercredi qui vient. Les écrans sont regroupés par semaine, chaque semaine précédée de son écran de présentation avec ses dates.</span></div>
   <div id="ecranEmpty" class="todo">Dépose d'abord l'Excel et les dossiers d'images (onglet Base de données).</div>
   <div class="ecrans" id="ecranList"></div>
   <div class="row" style="margin-top:16px">
@@ -2184,32 +2188,59 @@ async function openEcranEditor(p, onChange){
   ov.onclick=e=>{ if(e.target===ov) ov.style.display="none"; };
   await draw();
 }
-// Ordre des écrans : « À l'affiche » + films de la semaine, « À venir » + autres films. Un seul écran par film.
+// Période des écrans dynamiques : mercredi de début (par défaut le mercredi qui vient) et nombre de semaines
+let ecranStartIso=null, ecranNSel=null;
+function ecranWeeksAvail(){ const set=new Set(Object.keys(weekHist||{}).filter(k=>(weekHist[k].films||[]).length)); (weeks||[]).forEach(w=>{ if(w.films.length) set.add(isoD(w.start)); }); return [...set].sort(); }
+function ecranWeekAt(iso){ return histWeek(new Date(iso+"T00:00:00")) || (weeks||[]).find(w=>isoD(w.start)===iso) || null; }
+function nextWedIso(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+((3-d.getDay()+7)%7)); return isoD(d); }
+function ecranPeriodUI(){
+  const sel=$("#ecranStart"), nS=$("#ecranN"); if(!sel) return;
+  const av=ecranWeeksAvail(), wed=nextWedIso();
+  if(!ecranStartIso || !av.includes(ecranStartIso)) ecranStartIso=av.find(k=>k>=wed) || av[av.length-1] || null;
+  sel.innerHTML=av.map(k=>{ const d=new Date(k+"T00:00:00"), e=addDays(d,6); return `<option value="${k}" ${k===ecranStartIso?"selected":""}>${d.getDate()===1?"1er":d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()} (→ ${dateFr(e)})${k===wed?" · mercredi qui vient":""}</option>`; }).join("");
+  if(!ecranNSel) ecranNSel=String(progN()); nS.value=ecranNSel;
+  sel.onchange=()=>{ ecranStartIso=sel.value; renderEcranList(); };
+  nS.onchange=()=>{ ecranNSel=nS.value; renderEcranList(); };
+}
+// Ordre des écrans : pour chaque semaine de la période, son écran de présentation (« À l'affiche cette semaine » pour la 1re, « À venir » ensuite, avec les dates) puis ses films avec leurs séances de la semaine
 async function ecranPlan(){
-  const week=curWeek(); if(!week) return [];
-  const later=weeks.filter(w=>w.start>week.start);
-  const allSeances=f=>[...f.seances, ...later.flatMap(w=>w.films.filter(x=>x.key===f.key).flatMap(x=>x.seances))].sort((a,b)=>a-b);
-  const cur=[...week.films].sort((a,b)=>a.seances[0]-b.seances[0]);
-  const done=new Set(cur.map(f=>f.key)), next=new Map();
-  later.forEach(w=>w.films.forEach(f=>{ if(done.has(f.key)) return;
-    const e=next.get(f.key); if(e) e.seances=[...e.seances,...f.seances].sort((a,b)=>a-b); else next.set(f.key,{f,seances:[...f.seances]}); }));
-  const plan=[{fixe:ECRAN_FIXES.affiche, nom:"a-l-affiche-cette-semaine", label:"À l'affiche cette semaine"}];
-  cur.forEach(f=>plan.push({f, seances:allSeances(f), grp:"Cette semaine"}));
-  plan.push({fixe:ECRAN_FIXES.suivantes, nom:"a-venir", label:"À venir"});
-  [...next.values()].sort((a,b)=>a.seances[0]-b.seances[0]).forEach(x=>plan.push({...x, grp:"À venir"}));
+  ecranPeriodUI(); if(!ecranStartIso) return [];
+  const N=Number(ecranNSel)||progN(), plan=[]; ecranPlan.miss=[];
+  for(let k=0;k<N;k++){
+    const iso=isoD(addDays(new Date(ecranStartIso+"T00:00:00"),7*k)), w=ecranWeekAt(iso);
+    if(!w || !w.films.length){ ecranPlan.miss.push(iso); continue; }
+    const first=!plan.length, e=addDays(w.start,6);
+    plan.push({fixe:first?ECRAN_FIXES.affiche:ECRAN_FIXES.suivantes, start:w.start, end:e, nom:`${first?"a-l-affiche":"a-venir"}_${jjmm(w.start)}`, label:`${first?"À l'affiche cette semaine":"À venir"} · ${dateFr(w.start)} → ${dateFr(e)}`});
+    [...w.films].sort((a,b)=>a.seances[0]-b.seances[0]).forEach(f=>plan.push({f, seances:[...f.seances].sort((a,b)=>a-b), grp:`Semaine du ${dateFr(w.start)}`, wk:iso}));
+  }
   for(const p of plan) if(p.f && !filmState[p.f.key]){ const s=(await Store.get("film:"+p.f.key))||{}; filmState[p.f.key]={...s,...charOf(p.f)}; }
   for(const p of plan) if(p.f){ const st=filmState[p.f.key]; if(st.poster && !st.palette){ st.palette=await posterPalette(st.poster); } }
   return plan;
+}
+// Écran de présentation d'une semaine : image fixe + dates de la semaine sur le panneau rouge
+async function renderFixe(p){
+  const img=await loadImg(p.fixe), c=canvas(W,SH), x=c.getContext("2d"); x.drawImage(img,0,0,W,SH);
+  if(p.start){ try{ await applyTitleFont(); await document.fonts.load('60px "TitreSemaine"'); }catch(e){}
+    // sur l'auvent rouge, sous le titre : « du 6 au 12 janvier » (une ligne)
+    const same=p.start.getMonth()===p.end.getMonth(), T=same?`du ${p.start.getDate()===1?"1er":p.start.getDate()} au ${dateFr(p.end)}`:`du ${dateFr(p.start)} au ${dateFr(p.end)}`, cx=392, maxW=700;
+    let fs=66; x.font=`${fs}px "TitreSemaine"`; while(x.measureText(T).width>maxW && fs>30){ fs-=2; x.font=`${fs}px "TitreSemaine"`; }
+    x.fillStyle="#fff"; x.textAlign="center"; x.textBaseline="middle"; x.shadowColor="rgba(0,0,0,.3)"; x.shadowBlur=6;
+    x.fillText(T,cx,1068); x.shadowColor="transparent"; }
+  return c;
 }
 const titleOf=f=>(findDetails(f.key)||{}).title||f.title;
 async function renderEcranList(){
   const list=$("#ecranList"); if(!list) return;
   const plan=await ecranPlan();
   $("#ecranEmpty").hidden=plan.length>0; list.innerHTML="";
+  if((ecranPlan.miss||[]).length){ const m=document.createElement("div"); m.className="todo"; m.style.gridColumn="1/-1"; m.textContent="⚠ Pas de programme (Excel) pour la semaine du "+ecranPlan.miss.map(k=>dateFr(new Date(k+"T00:00:00"))).join(", du ")+"."; list.appendChild(m); }
   await document.fonts.load(`100px "Ecran"`, "ven 20 nov - 18h30");
   for(const p of plan){
     const el=document.createElement("div"); el.className="ecr";
-    if(p.fixe){ el.innerHTML=`<span class="grp">Écran fixe</span><img src="${p.fixe}" alt=""><b>${p.label}</b>`; list.appendChild(el); continue; }
+    if(p.fixe){ const fc=await renderFixe(p), t=canvas(270,480); t.getContext("2d").drawImage(fc,0,0,270,480);
+      el.innerHTML=`<span class="grp">Présentation</span><img src="${t.toDataURL("image/jpeg",.85)}" alt=""><b>${esc(p.label)}</b>`;
+      el.querySelector("img").onclick=()=>{ $("#zoom img").src=fc.toDataURL("image/jpeg",.9); $("#zoom").style.display="flex"; };
+      list.appendChild(el); continue; }
     const st=filmState[p.f.key];
     const draw=async()=>{
       const cur=st.ecran||(st.palette||[])[0]||"#6E264C";
@@ -2239,13 +2270,13 @@ $("#btnEcrans").onclick=async()=>{
     if(!await requirePosters(plan.filter(p=>p.f).map(p=>p.f),"Génération des écrans dynamiques")){ btn.disabled=false; renderEcranList(); return; }
     const zip=new JSZip(); let n=0;
     for(const p of plan){
-      if(p.fixe){ const img=await loadImg(p.fixe), c=canvas(W,SH); c.getContext("2d").drawImage(img,0,0,W,SH); zip.file(`${pad(++n)}_${p.nom}.jpg`, await toBlob(c)); continue; }
+      if(p.fixe){ zip.file(`${pad(++n)}_${p.nom}.jpg`, await toBlob(await renderFixe(p))); continue; }
       pr.textContent=`Écran : ${titleOf(p.f)}…`;
       zip.file(`${pad(++n)}_${norm(titleOf(p.f)).replace(/ /g,"-")}.jpg`, await toBlob(await renderEcran(p.f,p.seances)));
     }
     const miss=plan.filter(p=>p.f && !filmState[p.f.key].poster).map(p=>titleOf(p.f));
     pr.textContent=miss.length?`⚠️ Affiche manquante pour : ${miss.join(", ")}`:`✓ ${n} écrans prêts.`;
-    await saveFile(`ecrans_dynamiques_${isoD(curWeek().start)}.zip`, await zip.generateAsync({type:"blob"}));
+    await saveFile(`ecrans_dynamiques_${ecranStartIso}.zip`, await zip.generateAsync({type:"blob"}));
   }catch(e){ console.error(e); pr.textContent="Erreur : "+e.message; }
   btn.disabled=false;
 };
